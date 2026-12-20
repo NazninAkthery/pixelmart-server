@@ -3,6 +3,8 @@ import { collection } from "../../config/collections.js";
 import { COMMISSION_RATE } from "../../config/constants.js";
 import { fillMonths } from "../seller/seller-stats.service.js";
 
+type StatusCount = { _id: string; count: number };
+
 function monthsAgo(months: number) {
   const date = new Date();
   date.setUTCDate(1);
@@ -15,10 +17,10 @@ export async function adminOverview() {
   const since = monthsAgo(12);
   const [users, products, orders, revenue, monthlySales, registrations, categories, topProducts] = await Promise.all([
     collection("users")
-      .aggregate([{ $group: { _id: "$role", count: { $sum: 1 }, blocked: { $sum: { $cond: [{ $eq: ["$status", "blocked"] }, 1, 0] } } } }])
+      .aggregate<StatusCount & { blocked: number }>([{ $group: { _id: "$role", count: { $sum: 1 }, blocked: { $sum: { $cond: [{ $eq: ["$status", "blocked"] }, 1, 0] } } } }])
       .toArray(),
-    collection("products").aggregate([{ $group: { _id: "$status", count: { $sum: 1 } } }]).toArray(),
-    collection("orders").aggregate([{ $group: { _id: "$paymentStatus", count: { $sum: 1 } } }]).toArray(),
+    collection("products").aggregate<StatusCount>([{ $group: { _id: "$status", count: { $sum: 1 } } }]).toArray(),
+    collection("orders").aggregate<StatusCount>([{ $group: { _id: "$paymentStatus", count: { $sum: 1 } } }]).toArray(),
     collection("payments")
       .aggregate([{ $match: { status: "succeeded" } }, { $group: { _id: null, gross: { $sum: "$amount" }, count: { $sum: 1 } } }])
       .next(),
@@ -74,21 +76,21 @@ export async function adminOverview() {
       .toArray(),
   ]);
 
-  const count = (rows: { _id: string; count: number }[], key: string) =>
-    rows.find((row) => row._id === key)?.count ?? 0;
-  const roleRows = users as { _id: string; count: number; blocked: number }[];
+  const count = (rows: StatusCount[], key: string) => rows.find((row) => row._id === key)?.count ?? 0;
+  const sum = (rows: StatusCount[]) => rows.reduce((total, row) => total + row.count, 0);
+  const pendingApplications = await collection("users").countDocuments({ "sellerApplication.status": "pending" });
   return {
     totals: {
-      users: roleRows.reduce((sum, row) => sum + row.count, 0),
-      buyers: count(roleRows, "buyer"),
-      sellers: count(roleRows, "seller"),
-      admins: count(roleRows, "admin"),
-      blocked: roleRows.reduce((sum, row) => sum + row.blocked, 0),
-      products: (products as { count: number }[]).reduce((sum, row) => sum + row.count, 0),
-      pendingProducts: count(products as never, "pending"),
-      pendingApplications: await collection("users").countDocuments({ "sellerApplication.status": "pending" }),
-      orders: (orders as { count: number }[]).reduce((sum, row) => sum + row.count, 0),
-      paidOrders: count(orders as never, "paid"),
+      users: sum(users),
+      buyers: count(users, "buyer"),
+      sellers: count(users, "seller"),
+      admins: count(users, "admin"),
+      blocked: users.reduce((total, row) => total + row.blocked, 0),
+      products: sum(products),
+      pendingProducts: count(products, "pending"),
+      pendingApplications: pendingApplications,
+      orders: sum(orders),
+      paidOrders: count(orders, "paid"),
       revenue: Math.round((revenue?.gross ?? 0) * 100) / 100,
       commission: Math.round((revenue?.gross ?? 0) * COMMISSION_RATE * 100) / 100,
     },
