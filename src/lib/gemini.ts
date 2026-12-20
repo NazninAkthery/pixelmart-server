@@ -17,7 +17,7 @@ export async function generateJson<T>(prompt: string, timeoutMs = 15000): Promis
         headers: { "Content-Type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
         body: JSON.stringify({
           contents: [{ role: "user", parts: [{ text: prompt }] }],
-          generationConfig: { temperature: 0.4, responseMimeType: "application/json", maxOutputTokens: 1024 },
+          generationConfig: { temperature: 0.4, responseMimeType: "application/json", maxOutputTokens: 2048 },
         }),
       },
     );
