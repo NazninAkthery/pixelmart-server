@@ -24,7 +24,6 @@ const schema = z.object({
   CLOUDINARY_API_SECRET: z.string().default(""),
   GEMINI_API_KEY: z.string().default(""),
   GEMINI_MODEL: z.string().default("gemini-3.5-flash-lite"),
-  MAINTENANCE_KEY: secret,
 });
 
 const parsed = schema.safeParse(process.env);
