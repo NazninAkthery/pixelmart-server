@@ -76,6 +76,7 @@ export interface ProductDoc {
   reviewCount: number;
   version: number;
   changelog?: string;
+  fileUpdatedAt?: Date;
   createdAt: Date;
   updatedAt: Date;
 }
