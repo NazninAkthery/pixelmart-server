@@ -98,6 +98,8 @@ export async function createCheckout(buyer: AuthUser, productIds: ObjectId[]) {
     success_url: `${primaryClientOrigin}/payment/success?session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${primaryClientOrigin}/payment/cancelled?order=${insertedId.toHexString()}`,
     expires_at: Math.floor(Date.now() / 1000) + 60 * 30,
+    // Show the marketplace name and colours on the hosted Stripe page.
+    branding_settings: { display_name: "PixelMart", button_color: "#5b3df5" },
   });
   await orders.updateOne({ _id: insertedId }, { $set: { stripeSessionId: session.id } });
   return { url: session.url, orderId: insertedId };
