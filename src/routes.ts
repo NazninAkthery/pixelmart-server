@@ -7,6 +7,7 @@ import { paymentsRouter } from "./modules/payments/payments.routes.js";
 import { productsRouter } from "./modules/products/products.routes.js";
 import { reviewsRouter } from "./modules/reviews/reviews.routes.js";
 import { sellerRouter } from "./modules/seller/seller.routes.js";
+import { statsRouter } from "./modules/stats/stats.routes.js";
 import { uploadsRouter } from "./modules/uploads/uploads.routes.js";
 
 export const apiRouter = Router();
@@ -20,3 +21,4 @@ apiRouter.use("/admin", adminRouter);
 apiRouter.use("/orders", ordersRouter);
 apiRouter.use("/payments", paymentsRouter);
 apiRouter.use("/reviews", reviewsRouter);
+apiRouter.use("/stats", statsRouter);
