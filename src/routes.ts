@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { adminRouter } from "./modules/admin/admin.routes.js";
 import { accountRouter } from "./modules/account/account.routes.js";
 import { categoriesRouter } from "./modules/categories/categories.routes.js";
 import { productsRouter } from "./modules/products/products.routes.js";
@@ -12,3 +13,4 @@ apiRouter.use("/products", productsRouter);
 apiRouter.use("/uploads", uploadsRouter);
 apiRouter.use("/seller", sellerRouter);
 apiRouter.use("/account", accountRouter);
+apiRouter.use("/admin", adminRouter);
