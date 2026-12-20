@@ -5,6 +5,7 @@ import { categoriesRouter } from "./modules/categories/categories.routes.js";
 import { ordersRouter } from "./modules/orders/orders.routes.js";
 import { paymentsRouter } from "./modules/payments/payments.routes.js";
 import { productsRouter } from "./modules/products/products.routes.js";
+import { reviewsRouter } from "./modules/reviews/reviews.routes.js";
 import { sellerRouter } from "./modules/seller/seller.routes.js";
 import { uploadsRouter } from "./modules/uploads/uploads.routes.js";
 
@@ -18,3 +19,4 @@ apiRouter.use("/account", accountRouter);
 apiRouter.use("/admin", adminRouter);
 apiRouter.use("/orders", ordersRouter);
 apiRouter.use("/payments", paymentsRouter);
+apiRouter.use("/reviews", reviewsRouter);
