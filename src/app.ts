@@ -4,6 +4,7 @@ import { toNodeHandler } from "better-auth/node";
 import { clientOrigins } from "./config/env.js";
 import { auth } from "./lib/auth.js";
 import { errorHandler, notFoundHandler } from "./middleware/error-handler.js";
+import { stripeWebhookRouter } from "./modules/payments/payments.routes.js";
 import { apiRouter } from "./routes.js";
 
 export const app = express();
@@ -30,6 +31,8 @@ app.get("/api/health", (_request, response) => {
 
 // Better Auth reads the raw body itself, so it is mounted before the JSON parser.
 app.all("/api/auth/*splat", toNodeHandler(auth));
+
+app.use("/api/payments/webhook", stripeWebhookRouter);
 
 app.use(express.json({ limit: "1mb" }));
 app.use("/api", apiRouter);
